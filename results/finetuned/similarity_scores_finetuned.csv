@@ -1,0 +1,2 @@
+model_a,model_b,cka_score,dbs_score
+vgg11_bn_ft,resnet34_ft,0.357302,0.499279

@@ -1,0 +1,16 @@
+model_a,model_b,pair_type,n_layers_a,n_layers_b,cka_score,dbs_score
+vgg11_bn,vgg16_bn,intrafamily,8,13,0.407768,0.726844
+vgg11_bn,vgg19_bn,intrafamily,8,16,0.391567,0.658794
+vgg11_bn,resnet18,interfamily,8,20,0.401677,0.629847
+vgg11_bn,resnet34,interfamily,8,36,0.37372,0.524961
+vgg11_bn,resnet50,interfamily,8,53,0.37869,0.558341
+vgg16_bn,vgg19_bn,intrafamily,13,16,0.441944,0.792147
+vgg16_bn,resnet18,interfamily,13,20,0.43152,0.715336
+vgg16_bn,resnet34,interfamily,13,36,0.412884,0.62988
+vgg16_bn,resnet50,interfamily,13,53,0.418235,0.661005
+vgg19_bn,resnet18,interfamily,16,20,0.423702,0.674443
+vgg19_bn,resnet34,interfamily,16,36,0.413547,0.650663
+vgg19_bn,resnet50,interfamily,16,53,0.412261,0.631834
+resnet18,resnet34,intrafamily,20,36,0.430205,0.669947
+resnet18,resnet50,intrafamily,20,53,0.431381,0.689301
+resnet34,resnet50,intrafamily,36,53,0.42065,0.651842

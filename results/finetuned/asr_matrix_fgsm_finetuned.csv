@@ -1,0 +1,3 @@
+source_model,target_model,asr
+vgg11_bn_ft,resnet34_ft,0.312253
+resnet34_ft,vgg11_bn_ft,0.443213

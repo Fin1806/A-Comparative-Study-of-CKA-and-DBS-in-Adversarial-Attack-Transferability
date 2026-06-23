@@ -1,0 +1,152 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Master configuration for:
+#   "A Comparative Study of CKA and DBS in Adversarial Attack Transferability
+#    on CNN Families"
+# All hyperparameters and paths live here. Scripts import via utils.load_config()
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Paths ────────────────────────────────────────────────────────────────────
+paths:
+  # Raw dataset root
+  dataset_root: "D:\\Research Methodology\\Reserarch Code\\dataset"
+
+  # train.7z is extracted here on first run by dataloader.py
+  train_images_dir: "D:\\Research Methodology\\Reserarch Code\\dataset\\train"
+  train_labels_csv: "D:\\Research Methodology\\Reserarch Code\\dataset\\trainLabels.csv"
+
+  # torchvision downloads the clean 10 000-image test split here
+  torchvision_data_root: "./data"
+
+  # Output directories (relative to research_project/)
+  checkpoints_dir:    "./checkpoints"
+  attacks_dir:        "./attacks"
+  results_dir:        "./results"
+  training_logs_dir:  "./results/training_logs"
+  figures_dir:        "./results/figures"
+  similarity_csv:     "./results/similarity_scores.csv"
+  asr_fgsm_csv:       "./results/asr_matrix_fgsm.csv"
+  asr_pgd_csv:        "./results/asr_matrix_pgd.csv"
+  correlation_csv:    "./results/correlation_results.csv"
+
+# ── Reproducibility ──────────────────────────────────────────────────────────
+seed: 42
+
+# ── Data ─────────────────────────────────────────────────────────────────────
+data:
+  # CIFAR-10 normalisation constants (standard)
+  mean: [0.4914, 0.4822, 0.4465]
+  std:  [0.2471, 0.2435, 0.2616]
+  num_classes: 10
+  image_size: 32
+
+  # Probe set: 1 000 images drawn from torchvision test split (indices 0–999)
+  probe_size: 1000
+  probe_seed: 42
+
+  # DataLoader settings
+  train_batch_size: 128
+  eval_batch_size:  100
+  num_workers: 4
+  pin_memory: true
+
+  # CIFAR-10 class names in label-index order (index = position in this list)
+  class_names:
+    - airplane   # 0
+    - automobile # 1
+    - bird       # 2
+    - cat        # 3
+    - deer       # 4
+    - dog        # 5
+    - frog       # 6
+    - horse      # 7
+    - ship       # 8
+    - truck      # 9
+
+# ── Models ───────────────────────────────────────────────────────────────────
+models:
+  # name: [cifar10_models constructor key, family, scale]
+  vgg11_bn:
+    arch: "vgg11_bn"
+    family: "VGG"
+    scale: "small"
+  vgg16_bn:
+    arch: "vgg16_bn"
+    family: "VGG"
+    scale: "standard"
+  vgg19_bn:
+    arch: "vgg19_bn"
+    family: "VGG"
+    scale: "large"
+  resnet18:
+    arch: "resnet18"
+    family: "ResNet"
+    scale: "small"
+  resnet34:
+    arch: "resnet34"
+    family: "ResNet"
+    scale: "standard"
+  resnet50:
+    arch: "resnet50"
+    family: "ResNet"
+    scale: "large"
+
+# ── Training ─────────────────────────────────────────────────────────────────
+training:
+  epochs: 50
+  batch_size: 128          # redundant with data.train_batch_size — kept explicit
+  optimizer: "SGD"
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 5.0e-4
+  scheduler: "CosineAnnealingLR"
+  t_max: 50               # matches epochs
+  loss: "CrossEntropyLoss"
+
+  # Accuracy threshold before proceeding to similarity/attack stages
+  min_accuracy: 85.0       # percent
+
+  # Checkpoint behaviour
+  save_every_epoch: true   # overwrite checkpoints/<model>.pth each epoch
+  save_best: true          # separate checkpoints/<model>_best.pth
+
+# ── Similarity ───────────────────────────────────────────────────────────────
+similarity:
+  # Layer types to hook (exact PyTorch class name)
+  hook_layer_type: "Conv2d"
+
+  # Global average pooling: (N, C, H, W) → (N, C) — avoids memory explosion
+  flatten_spatial: false
+
+# ── Adversarial Attacks ───────────────────────────────────────────────────────
+attacks:
+  fgsm:
+    type: "FGSM"
+    eps: 0.03137254902   # 8/255
+  pgd:
+    type: "PGD"
+    eps:   0.03137254902  # 8/255
+    alpha: 0.00784313725  # 2/255
+    steps: 20
+
+# ── Correlation Analysis ──────────────────────────────────────────────────────
+correlation:
+  # Subgroups evaluated; each entry becomes one block of rows in the CSV
+  subgroups:
+    - name: "all_pairs"
+      filter: {}
+    - name: "intrafamily"
+      filter: {pair_type: "intrafamily"}
+    - name: "interfamily"
+      filter: {pair_type: "interfamily"}
+    - name: "VGG_vs_VGG"
+      filter: {source_family: "VGG", target_family: "VGG"}
+    - name: "ResNet_vs_ResNet"
+      filter: {source_family: "ResNet", target_family: "ResNet"}
+    - name: "VGG_vs_ResNet"
+      filter: {pair_type: "interfamily"}
+
+# ── Logging ───────────────────────────────────────────────────────────────────
+logging:
+  level: "INFO"           # DEBUG | INFO | WARNING | ERROR
+  format: "%(asctime)s [%(levelname)s] %(name)s — %(message)s"
+  datefmt: "%Y-%m-%d %H:%M:%S"
